@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSK Shopping Admin</title>
+<style>
+:root{--navy:#14213d;--navy2:#1f3159;--bg:#f4f6fb;--card:#fff;--text:#1b2438;--mute:#6a7590;--line:#e1e6f0;--accent:#f4a300;--ok:#1f9d63;--bad:#d64545}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1424;--card:#16203a;--text:#e8edf8;--mute:#93a0bd;--line:#26335a}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hidden{display:none!important}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:28px;width:100%;max-width:380px}
+.brand{font-weight:800;font-size:22px;color:var(--navy)}
+@media (prefers-color-scheme:dark){.brand{color:#fff}}
+.brand b{color:var(--accent)}
+label{display:block;font-size:13px;color:var(--mute);margin:14px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;font-weight:600}
+.btn.accent{background:var(--accent);color:#1b1b1b}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.small{padding:6px 10px;font-size:13px}
+.btn.danger{background:var(--bad)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:10px}
+header{background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;padding:12px 16px;position:sticky;top:0;z-index:5}
+header .brand{color:#fff;flex:1}
+nav{display:flex;gap:4px;overflow-x:auto;padding:10px 16px 0;border-bottom:1px solid var(--line);background:var(--card)}
+nav button{background:none;border:0;padding:10px 14px;cursor:pointer;color:var(--mute);border-bottom:3px solid transparent;white-space:nowrap}
+nav button.on{color:var(--text);border-color:var(--accent);font-weight:600}
+main{padding:16px;max-width:1100px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.stat small{color:var(--mute)}
+.stat div{font-size:24px;font-weight:700;margin-top:4px}
+.stat.warn div{color:var(--bad)}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px;gap:8px;flex-wrap:wrap}
+h2{margin:0;font-size:18px}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+th{color:var(--mute);font-weight:600}
+td img{width:42px;height:42px;object-fit:cover;border-radius:6px;display:block}
+.pill{padding:2px 8px;border-radius:99px;font-size:12px;background:var(--bg);border:1px solid var(--line)}
+.pill.low{color:var(--bad);border-color:var(--bad)}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);width:min(560px,94vw);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.thumbrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.thumbrow div{position:relative}.thumbrow img{width:64px;height:80px;object-fit:cover;border-radius:6px;display:block}.thumbrow button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:99px;border:0;background:var(--bad);color:#fff;cursor:pointer;line-height:1}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;z-index:20}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <form class="box" id="loginForm">
+    <div class="brand">RSK <b>Shopping</b> Admin</div>
+    <label for="email">Admin email</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="pass">Password</label>
+    <input id="pass" type="password" autocomplete="current-password" required>
+    <div class="err" id="loginErr" role="alert"></div>
+    <button class="btn" style="width:100%;margin-top:8px" id="loginBtn">Sign in</button>
+  </form>
+</section>
+
+<section id="app" class="hidden">
+  <header><div class="brand">RSK <b>Shopping</b> Admin</div><button class="btn ghost small" id="logout" style="color:#fff;border-color:#ffffff55">Sign out</button></header>
+  <nav id="tabs">
+    <button data-t="overview" class="on">Overview</button>
+    <button data-t="products">Products</button>
+    <button data-t="orders">Orders</button>
+    <button data-t="categories">Categories</button>
+  </nav>
+  <main id="view"></main>
+</section>
+
+<dialog id="pdlg">
+  <form id="pform">
+    <h2 id="pTitle">Add product</h2>
+    <label for="pname">Product name</label><input id="pname" required>
+    <div class="row">
+      <div><label for="pbrand">Brand</label><input id="pbrand"></div>
+      <div><label for="psku">SKU</label><input id="psku" required></div>
+    </div>
+    <div class="row">
+      <div><label for="pcat">Category</label><select id="pcat" required></select></div>
+      <div><label for="psub">Subcategory</label><input id="psub"></div>
+    </div>
+    <div class="row">
+      <div><label for="pmrp">Original price (₹)</label><input id="pmrp" type="number" min="0" step="0.01" required></div>
+      <div><label for="pprice">Selling price (₹)</label><input id="pprice" type="number" min="0" step="0.01" required></div>
+    </div>
+    <div class="row">
+      <div><label for="pstock">Stock</label><input id="pstock" type="number" min="0" step="1" required></div>
+      <div><label for="plow">Low-stock alert at</label><input id="plow" type="number" min="0" step="1" value="5"></div>
+    </div>
+    <label for="psizes">Sizes (comma separated, e.g. S,M,L,XL)</label><input id="psizes">
+    <label for="pdesc">Description</label><textarea id="pdesc" rows="3"></textarea>
+    <label>Photos</label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn ghost small" id="pCamBtn">📷 Take photo</button>
+      <button type="button" class="btn ghost small" id="pGalBtn">🖼️ Choose from gallery</button>
+    </div>
+    <input id="pcam" type="file" accept="image/*" capture="environment" class="hidden">
+    <input id="pimgs" type="file" accept="image/*" multiple class="hidden">
+    <div id="ppre" class="thumbrow"></div>
+    <label for="ptag">Tag</label>
+    <select id="ptag"><option value="">None</option><option>featured</option><option>trending</option><option>new</option></select>
+    <div class="err" id="perr" role="alert"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+      <button type="button" class="btn ghost" id="pcancel">Cancel</button>
+      <button class="btn accent" id="psave">Save product</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="hidden" role="status"></div>
+
+<script type="module">
+import { firebaseConfig } from "../firebase-config.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, getDocs, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app), db = getFirestore(app), store = getStorage(app);
+const $ = id => document.getElementById(id);
+const view = $("view");
+const inr = n => "₹" + Number(n || 0).toLocaleString("en-IN");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const STATUSES = ["Pending","Confirmed","Processing","Packed","Shipped","Out for Delivery","Delivered","Cancelled","Return Requested","Returned","Refund Processing","Refunded"];
+let tab = "overview", products = [], orders = [], cats = [], editId = null;
+
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.remove("hidden"); setTimeout(() => t.classList.add("hidden"), 2600); }
+
+// ---- auth: admin role comes from a custom claim set server-side ----
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault(); $("loginErr").textContent = ""; $("loginBtn").disabled = true;
+  try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value); }
+  catch { $("loginErr").textContent = "Email or password is incorrect."; }
+  $("loginBtn").disabled = false;
+});
+$("logout").onclick = () => signOut(auth);
+onAuthStateChanged(auth, async user => {
+  if (!user) { $("app").classList.add("hidden"); $("login").classList.remove("hidden"); return; }
+  const tok = await user.getIdTokenResult(true);
+  if (tok.claims.admin !== true) {
+    await signOut(auth);
+    $("loginErr").textContent = "This account is not authorized as an admin.";
+    return;
+  }
+  $("login").classList.add("hidden"); $("app").classList.remove("hidden");
+  render();
+});
+
+$("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  tab = b.dataset.t;
+  [...$("tabs").children].forEach(x => x.classList.toggle("on", x === b));
+  render();
+});
+
+async function load(name, order) {
+  const q = order ? query(collection(db, name), orderBy(order, "desc")) : collection(db, name);
+  const s = await getDocs(q); return s.docs.map(d => ({ id: d.id, ...d.data() }));
+}
+
+async function render() {
+  view.innerHTML = '<div class="empty">Loading…</div>';
+  try {
+    if (tab === "overview") await overview();
+    else if (tab === "products") await productsView();
+    else if (tab === "orders") await ordersView();
+    else await catsView();
+  } catch (e) { view.innerHTML = `<div class="empty">Could not load data. ${esc(e.code || e.message)}</div>`; }
+}
+
+async function overview() {
+  const [p, o, u] = await Promise.all([load("products"), load("orders"), getDocs(collection(db, "users"))]);
+  products = p; orders = o;
+  const paid = o.filter(x => !["Cancelled","Refunded","Returned"].includes(x.status));
+  const rev = paid.reduce((s, x) => s + (x.total || 0), 0);
+  const low = p.filter(x => (x.stock ?? 0) <= (x.lowStockAt ?? 5));
+  const cnt = s => o.filter(x => x.status === s).length;
+  const card = (l, v, w) => `<div class="stat ${w ? "warn" : ""}"><small>${l}</small><div>${v}</div></div>`;
+  view.innerHTML = `<div class="stats">
+    ${card("Total revenue", inr(rev))}${card("Total orders", o.length)}${card("Pending orders", cnt("Pending"))}
+    ${card("Delivered", cnt("Delivered"))}${card("Cancelled", cnt("Cancelled"))}
+    ${card("Products", p.length)}${card("Customers", u.size)}${card("Low stock", low.length, low.length)}</div>
+    <h2 style="margin:20px 0 10px">Low-stock products</h2>
+    ${low.length ? `<div class="wrap"><table><tr><th>Product</th><th>SKU</th><th>Stock</th></tr>${low.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.sku)}</td><td><span class="pill low">${x.stock ?? 0}</span></td></tr>`).join("")}</table></div>` : '<div class="empty">No products are running low.</div>'}`;
+}
+
+async function productsView() {
+  [products, cats] = await Promise.all([load("products", "createdAt"), load("categories")]);
+  view.innerHTML = `<div class="bar"><h2>Products (${products.length})</h2><button class="btn accent" id="addP">Add product</button></div>
+  ${products.length ? `<div class="wrap"><table><tr><th></th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr>
+  ${products.map(x => `<tr><td>${x.images?.[0] ? `<img src="${esc(x.images[0])}" alt="">` : ""}</td>
+  <td>${esc(x.name)}<br><small>${esc(x.brand)} · ${esc(x.sku)}</small></td><td>${esc(x.category)}</td>
+  <td>${inr(x.price)}${x.mrp > x.price ? `<br><small><s>${inr(x.mrp)}</s></small>` : ""}</td>
+  <td><span class="pill ${(x.stock ?? 0) <= (x.lowStockAt ?? 5) ? "low" : ""}">${x.stock ?? 0}</span></td>
+  <td style="white-space:nowrap"><button class="btn ghost small" data-e="${x.id}">Edit</button> <button class="btn danger small" data-d="${x.id}">Delete</button></td></tr>`).join("")}</table></div>`
+  : '<div class="empty">No products yet. Add your first product to show it on the storefront.</div>'}`;
+  $("addP").onclick = () => openProduct();
+  view.querySelectorAll("[data-e]").forEach(b => b.onclick = () => openProduct(b.dataset.e));
+  view.querySelectorAll("[data-d]").forEach(b => b.onclick = async () => {
+    if (!confirm("Delete this product? This cannot be undone.")) return;
+    try { await deleteDoc(doc(db, "products", b.dataset.d)); toast("Product deleted"); render(); }
+    catch { toast("Could not delete the product."); }
+  });
+}
+
+function openProduct(id) {
+  editId = id || null;
+  const p = products.find(x => x.id === id) || {};
+  $("pTitle").textContent = id ? "Edit product" : "Add product";
+  $("pcat").innerHTML = cats.length ? cats.map(c => `<option>${esc(c.name)}</option>`).join("") : '<option value="">Add a category first</option>';
+  $("pname").value = p.name || ""; $("pbrand").value = p.brand || ""; $("psku").value = p.sku || "";
+  if (p.category) $("pcat").value = p.category;
+  $("psub").value = p.subcategory || ""; $("pmrp").value = p.mrp ?? ""; $("pprice").value = p.price ?? "";
+  $("pstock").value = p.stock ?? ""; $("plow").value = p.lowStockAt ?? 5; $("pdesc").value = p.description || ""; $("psizes").value = (p.sizes || []).join(",");
+  $("ptag").value = p.tag || ""; pending = []; renderPre(); $("perr").textContent = "";
+  $("pdlg").showModal();
+}
+let pending = [];
+function renderPre() {
+  const old = (products.find(x => x.id === editId)?.images) || [];
+  $("ppre").innerHTML = old.map(u => `<div><img src="${esc(u)}" alt="Saved photo"></div>`).join("") +
+    pending.map((f, i) => `<div><img src="${URL.createObjectURL(f)}" alt="New photo ${i + 1}"><button type="button" data-x="${i}" aria-label="Remove photo">×</button></div>`).join("");
+}
+$("ppre").addEventListener("click", e => { const x = e.target.dataset.x; if (x != null) { pending.splice(+x, 1); renderPre(); } });
+$("pCamBtn").onclick = () => $("pcam").click();
+$("pGalBtn").onclick = () => $("pimgs").click();
+for (const id of ["pcam", "pimgs"]) $(id).addEventListener("change", e => { pending.push(...e.target.files); e.target.value = ""; renderPre(); });
+$("pcancel").onclick = () => $("pdlg").close();
+$("pform").addEventListener("submit", async e => {
+  e.preventDefault(); $("perr").textContent = "";
+  const price = +$("pprice").value, mrp = +$("pmrp").value;
+  if (price > mrp) { $("perr").textContent = "Selling price cannot be higher than the original price."; return; }
+  if (!$("pcat").value) { $("perr").textContent = "Create a category before adding products."; return; }
+  $("psave").disabled = true;
+  try {
+    const old = products.find(x => x.id === editId);
+    let images = old?.images || [];
+    const files = pending;
+    if (files.length) {
+      images = [...images, ...await Promise.all(files.map(async f => {
+        const r = ref(store, `products/${Date.now()}-${f.name.replace(/[^\w.-]/g, "_")}`);
+        await uploadBytes(r, f); return getDownloadURL(r);
+      }))];
+    }
+    const data = {
+      name: $("pname").value.trim(), brand: $("pbrand").value.trim(), sku: $("psku").value.trim(),
+      category: $("pcat").value, subcategory: $("psub").value.trim(), mrp, price,
+      discount: mrp > 0 ? Math.round((1 - price / mrp) * 100) : 0,
+      stock: Math.max(0, parseInt($("pstock").value, 10) || 0), lowStockAt: parseInt($("plow").value, 10) || 0,
+      description: $("pdesc").value.trim(), sizes: $("psizes").value.split(",").map(s => s.trim()).filter(Boolean), tag: $("ptag").value, images, available: true, updatedAt: serverTimestamp()
+    };
+    if (editId) await updateDoc(doc(db, "products", editId), data);
+    else await addDoc(collection(db, "products"), { ...data, createdAt: serverTimestamp() });
+    $("pdlg").close(); toast("Product saved"); render();
+  } catch (err) { $("perr").textContent = "Could not save the product. " + (err.code || ""); }
+  $("psave").disabled = false;
+});
+
+async function ordersView() {
+  orders = await load("orders", "createdAt");
+  view.innerHTML = `<div class="bar"><h2>Orders (${orders.length})</h2></div>
+  ${orders.length ? `<div class="wrap"><table><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr>
+  ${orders.map(o => `<tr><td>${esc(o.orderNumber || o.id.slice(0, 8))}<br><small>${o.createdAt?.toDate?.().toLocaleDateString("en-IN") || ""}</small></td>
+  <td>${esc(o.customerName)}<br><small>${esc(o.phone)}<br>${esc(o.address?.line)} ${esc(o.address?.city)} ${esc(o.address?.state)} ${esc(o.address?.pin)}</small></td>
+  <td>${(o.items || []).map(i => `${esc(i.name)}${i.size ? " (" + esc(i.size) + ")" : ""} × ${i.qty}`).join("<br>")}</td>
+  <td>${inr(o.total)}</td><td>${esc(o.paymentMethod)} · ${esc(o.paymentStatus)}</td>
+  <td><select data-o="${o.id}" aria-label="Order status">${STATUSES.map(s => `<option ${s === o.status ? "selected" : ""}>${s}</option>`).join("")}</select></td></tr>`).join("")}</table></div>`
+  : '<div class="empty">No orders yet. Orders appear here after customers check out.</div>'}`;
+  view.querySelectorAll("[data-o]").forEach(s => s.onchange = async () => {
+    try { await updateDoc(doc(db, "orders", s.dataset.o), { status: s.value, updatedAt: serverTimestamp() }); toast("Order status updated"); }
+    catch { toast("Could not update the order."); render(); }
+  });
+}
+
+async function catsView() {
+  cats = await load("categories");
+  view.innerHTML = `<div class="bar"><h2>Categories (${cats.length})</h2></div>
+  <form id="cform" class="bar"><input id="cname" placeholder="New category name" required style="max-width:280px"><button class="btn accent">Add category</button></form>
+  ${cats.length ? `<div class="wrap"><table><tr><th>Name</th><th></th></tr>${cats.map(c => `<tr><td>${esc(c.name)}</td><td style="text-align:right"><button class="btn danger small" data-c="${c.id}">Delete</button></td></tr>`).join("")}</table></div>`
+  : '<div class="empty">No categories yet. Add one so products can be filed under it.</div>'}`;
+  $("cform").onsubmit = async e => {
+    e.preventDefault(); const name = $("cname").value.trim(); if (!name) return;
+    try { await addDoc(collection(db, "categories"), { name, createdAt: serverTimestamp() }); toast("Category added"); render(); }
+    catch { toast("Could not add the category."); }
+  };
+  view.querySelectorAll("[data-c]").forEach(b => b.onclick = async () => {
+    if (!confirm("Delete this category?")) return;
+    try { await deleteDoc(doc(db, "categories", b.dataset.c)); toast("Category deleted"); render(); }
+    catch { toast("Could not delete the category."); }
+  });
+}
+</script>
+</body>
+</html>

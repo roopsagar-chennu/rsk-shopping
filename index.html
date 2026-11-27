@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSK Shopping - Shop Smart. Shop Easy.</title>
+<style>
+:root{--p:#9f2089;--p2:#f43397;--bg:#f8f8fc;--card:#fff;--text:#23202e;--mute:#7a7690;--line:#e9e6f2;--ok:#038d63;--bad:#d64545}
+@media (prefers-color-scheme:dark){:root{--bg:#14101c;--card:#201a2c;--text:#f1eef8;--mute:#a49fba;--line:#342d46}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--p2);outline-offset:2px}
+.hidden{display:none!important}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.logo{font-weight:800;font-size:22px;color:var(--p);cursor:pointer;white-space:nowrap}
+.logo b{color:var(--p2)}
+#search{flex:1;min-width:160px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.hb{background:none;border:0;cursor:pointer;font-weight:600;padding:8px;color:var(--text)}
+.hb span{background:var(--p2);color:#fff;border-radius:99px;padding:1px 7px;font-size:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+.chips button{border:1px solid var(--line);background:none;border-radius:99px;padding:6px 14px;cursor:pointer;white-space:nowrap}
+.chips button.on{background:var(--p);color:#fff;border-color:var(--p)}
+.hero{background:linear-gradient(120deg,var(--p),var(--p2));color:#fff;padding:22px 16px;text-align:center}
+.hero h1{margin:0 0 4px;font-size:22px}
+main{max-width:1100px;margin:0 auto;padding:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;text-align:left;padding:0}
+.img{aspect-ratio:3/4;background:var(--line);display:grid;place-items:center;font-size:40px}
+.img img{width:100%;height:100%;object-fit:cover;display:block}
+.cb{padding:10px}
+.nm{font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr{font-size:18px;font-weight:700;margin:4px 0}
+.pr s{font-size:13px;color:var(--mute);font-weight:400;margin-left:4px}
+.pr em{font-style:normal;color:var(--ok);font-size:13px;margin-left:4px}
+.fd{display:inline-block;background:var(--bg);border-radius:99px;padding:2px 10px;font-size:12px;color:var(--mute)}
+.btn{background:var(--p);color:#fff;border:0;border-radius:8px;padding:12px 18px;cursor:pointer;font-weight:700}
+.btn.alt{background:none;color:var(--p);border:1px solid var(--p)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.empty{padding:40px 16px;text-align:center;color:var(--mute)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.line{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.line:last-child{border:0}
+.line .t{width:64px;height:80px;border-radius:6px;overflow:hidden;background:var(--line);flex:none}
+.line .t img{width:100%;height:100%;object-fit:cover}
+.qty button{width:28px;height:28px;border-radius:6px;border:1px solid var(--line);background:none;cursor:pointer}
+.pill{padding:3px 10px;border-radius:99px;background:#f4339722;color:var(--p2);font-size:12px;font-weight:600}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.err{color:var(--bad);font-size:14px;min-height:18px;margin-top:8px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);width:min(640px,95vw);padding:18px;max-height:92vh}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.thumbs{display:flex;gap:6px;margin-top:6px;overflow-x:auto}
+.thumbs img{width:54px;height:68px;object-fit:cover;border-radius:6px;cursor:pointer;border:2px solid transparent}
+.sizes{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.sizes button{min-width:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer}
+.sizes button.on{border-color:var(--p);background:var(--p);color:#fff}
+.tabs{display:flex;gap:6px;margin-bottom:6px}
+.tabs button{flex:1;padding:10px;border:0;border-bottom:3px solid var(--line);background:none;cursor:pointer;font-weight:600}
+.tabs button.on{border-color:var(--p2);color:var(--p)}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--p);color:#fff;padding:10px 16px;border-radius:8px;z-index:20}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" id="home">RSK <b>Shopping</b></div>
+  <input id="search" type="search" placeholder="Search for sarees, shirts, kurtis…" aria-label="Search products">
+  <button class="hb" id="ordersBtn">My Orders</button>
+  <button class="hb" id="cartBtn">Cart <span id="cc">0</span></button>
+  <button class="hb" id="authBtn">Login</button>
+</header>
+<nav class="chips" id="chips" aria-label="Categories"></nav>
+<div class="hero" id="hero"><h1>Shop Smart. Shop Easy. Shop RSK.</h1><div>Free delivery · Cash on Delivery available</div></div>
+<main id="main"></main>
+
+<dialog id="pd"></dialog>
+
+<dialog id="co">
+  <form id="coForm">
+    <h2 style="margin:0">Delivery address</h2>
+    <label for="cn">Full name</label><input id="cn" required autocomplete="name">
+    <div class="row">
+      <div><label for="cp">Mobile number</label><input id="cp" required inputmode="numeric" pattern="[6-9][0-9]{9}" title="10-digit mobile number" autocomplete="tel"></div>
+      <div><label for="cpin">PIN code</label><input id="cpin" required inputmode="numeric" pattern="[0-9]{6}" title="6-digit PIN code" autocomplete="postal-code"></div>
+    </div>
+    <label for="ca">House no, street, area</label><input id="ca" required autocomplete="street-address">
+    <div class="row">
+      <div><label for="cc2">Village / City</label><input id="cc2" required></div>
+      <div><label for="cs">State</label><input id="cs" required></div>
+    </div>
+    <label for="ci">Delivery instructions (optional)</label><textarea id="ci" rows="2"></textarea>
+    <p style="color:var(--mute);font-size:14px">Payment: Cash on Delivery</p>
+    <div class="err" id="coErr" role="alert"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button type="button" class="btn alt" id="coX">Cancel</button>
+      <button class="btn" id="coGo">Place order</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="ad">
+  <div class="tabs"><button id="tL" class="on">Login</button><button id="tR">Register</button></div>
+  <form id="aForm">
+    <div id="rFields" class="hidden">
+      <label for="rn">Full name</label><input id="rn" autocomplete="name">
+      <label for="rm">Mobile number</label><input id="rm" inputmode="numeric" pattern="[6-9][0-9]{9}" title="10-digit mobile number" autocomplete="tel">
+    </div>
+    <label for="ae" id="aeL">Email or mobile number</label><input id="ae" type="text" required autocomplete="username">
+    <label for="ap">Password</label><input id="ap" type="password" minlength="6" required autocomplete="current-password">
+    <div id="rc" class="hidden"><label for="ap2">Confirm password</label><input id="ap2" type="password" minlength="6" autocomplete="new-password"></div>
+    <div style="text-align:right"><button type="button" id="fp" class="hb" style="color:var(--p);font-size:14px;padding:4px 0">Forgot password?</button></div>
+    <div class="err" id="aErr" role="alert"></div>
+    <div id="aMsg" role="status" style="color:var(--ok);font-size:14px"></div>
+    <button class="btn" id="aGo" style="width:100%;margin-top:8px">Login</button>
+    <div style="text-align:center;color:var(--mute);margin:10px 0;font-size:13px">or</div>
+    <button type="button" class="btn alt" id="gBtn" style="width:100%">Continue with Google</button>
+    <div style="text-align:center;margin-top:10px"><button type="button" class="hb" id="aX" style="color:var(--mute);font-size:14px">Close</button></div>
+  </form>
+</dialog>
+<div id="toast" class="hidden" role="status"></div>
+
+<script type="module">
+import { firebaseConfig } from "../firebase-config.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile, GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, doc, addDoc, setDoc, getDoc, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const inr = n => "₹" + Number(n || 0).toLocaleString("en-IN");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const loadCart = () => { try { return JSON.parse(localStorage.getItem("rsk_cart") || "[]"); } catch { return []; } };
+let user = null, products = [], cat = "All", term = "", cart = loadCart(), page = "home", cur = null, size = "";
+
+function toast(m) { const t = $("toast"); t.textContent = m; t.classList.remove("hidden"); setTimeout(() => t.classList.add("hidden"), 2400); }
+function saveCart() { try { localStorage.setItem("rsk_cart", JSON.stringify(cart)); } catch {} $("cc").textContent = cart.reduce((s, i) => s + i.qty, 0); }
+const pic = (p, i = 0) => p.images?.[i] ? `<img src="${esc(p.images[i])}" alt="${esc(p.name)}" loading="lazy">` : "👗";
+
+onAuthStateChanged(auth, u => { user = u; $("authBtn").textContent = u ? "Logout" : "Login"; if (page === "orders") render(); });
+$("authBtn").onclick = () => user ? (signOut(auth), toast("Logged out")) : openAuth();
+$("home").onclick = () => go("home");
+$("cartBtn").onclick = () => go("cart");
+$("ordersBtn").onclick = () => user ? go("orders") : openAuth();
+$("search").oninput = e => { term = e.target.value.trim().toLowerCase(); go("home"); };
+function go(p) { page = p; $("hero").classList.toggle("hidden", p !== "home"); render(); scrollTo(0, 0); }
+
+async function render() {
+  const m = $("main"); saveCart();
+  if (page === "home") {
+    if (!products.length) {
+      m.innerHTML = '<div class="empty">Loading products…</div>';
+      try { products = (await getDocs(collection(db, "products"))).docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p.available !== false); }
+      catch { m.innerHTML = '<div class="empty">Could not load products. Please check your connection and try again.</div>'; return; }
+    }
+    const cats = ["All", ...new Set(products.map(p => p.category).filter(Boolean))];
+    $("chips").innerHTML = cats.map(c => `<button class="${c === cat ? "on" : ""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+    const list = products.filter(p => (cat === "All" || p.category === cat) && (!term || (p.name + " " + (p.brand || "")).toLowerCase().includes(term)));
+    m.innerHTML = list.length ? `<div class="grid">${list.map(p => `<button class="card" data-p="${p.id}"><div class="img">${pic(p)}</div><div class="cb"><div class="nm">${esc(p.name)}</div>
+      <div class="pr">${inr(p.price)}${p.mrp > p.price ? `<s>${inr(p.mrp)}</s><em>${p.discount || Math.round((1 - p.price / p.mrp) * 100)}% off</em>` : ""}</div>
+      <span class="fd">Free Delivery</span></div></button>`).join("")}</div>`
+      : '<div class="empty">No products found. New styles are added regularly, check back soon.</div>';
+  } else if (page === "cart") cartView();
+  else if (page === "orders") await ordersView();
+}
+$("chips").onclick = e => { const b = e.target.closest("button"); if (b) { cat = b.dataset.c; go("home"); } };
+$("main").onclick = e => {
+  const c = e.target.closest("[data-p]"); if (c) openProduct(c.dataset.p);
+  const q = e.target.closest("[data-q]"); if (q) { const [i, d] = q.dataset.q.split(","); cart[+i].qty += +d; if (cart[+i].qty < 1) cart.splice(+i, 1); render(); }
+  const r = e.target.closest("[data-r]"); if (r) { cart.splice(+r.dataset.r, 1); render(); }
+  if (e.target.id === "buy") { user ? $("co").showModal() : openAuth(); }
+  if (e.target.id === "shop") go("home");
+};
+
+function openProduct(id) {
+  cur = products.find(p => p.id === id); size = "";
+  const sizes = cur.sizes || [];
+  $("pd").innerHTML = `<div class="img" id="big" style="aspect-ratio:1/1;max-height:50vh">${pic(cur)}</div>
+  <div class="thumbs">${(cur.images || []).map((u, i) => `<img src="${esc(u)}" alt="Photo ${i + 1}" data-i="${i}">`).join("")}</div>
+  <h2 style="margin:10px 0 0">${esc(cur.name)}</h2>
+  <div style="color:var(--mute)">${esc(cur.brand)}</div>
+  <div class="pr">${inr(cur.price)}${cur.mrp > cur.price ? `<s>${inr(cur.mrp)}</s><em>${cur.discount || 0}% off</em>` : ""}</div>
+  <span class="fd">Free Delivery</span>
+  ${sizes.length ? `<h3 style="margin:14px 0 0">Select size</h3><div class="sizes">${sizes.map(s => `<button type="button" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>` : ""}
+  <p>${esc(cur.description)}</p>
+  <p id="stk" style="color:${(cur.stock ?? 0) > 0 ? "var(--ok)" : "var(--bad)"}">${(cur.stock ?? 0) > 0 ? "In stock" : "Out of stock"}</p>
+  <div class="err" id="pe" role="alert"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn alt" id="pClose">Close</button><button class="btn" id="pAdd" ${(cur.stock ?? 0) > 0 ? "" : "disabled"}>Add to cart</button></div>`;
+  $("pd").showModal();
+}
+$("pd").addEventListener("click", e => {
+  const t = e.target;
+  if (t.dataset.i != null) $("big").innerHTML = pic(cur, +t.dataset.i);
+  if (t.dataset.s) { size = t.dataset.s; $("pd").querySelectorAll(".sizes button").forEach(b => b.classList.toggle("on", b === t)); }
+  if (t.id === "pClose") $("pd").close();
+  if (t.id === "pAdd") {
+    if ((cur.sizes || []).length && !size) { $("pe").textContent = "Please select a size."; return; }
+    const ex = cart.find(i => i.id === cur.id && i.size === size);
+    if (ex) ex.qty += 1; else cart.push({ id: cur.id, name: cur.name, price: cur.price, image: cur.images?.[0] || "", size, qty: 1 });
+    saveCart(); $("pd").close(); toast("Added to cart");
+  }
+});
+
+function cartView() {
+  const m = $("main");
+  if (!cart.length) { m.innerHTML = '<div class="empty">Your cart is empty.<br><br><button class="btn" id="shop">Start shopping</button></div>'; return; }
+  const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  m.innerHTML = `<div class="panel"><h2 style="margin-top:0">Cart (${cart.length})</h2>${cart.map((i, k) => `<div class="line"><div class="t">${i.image ? `<img src="${esc(i.image)}" alt="">` : ""}</div>
+    <div style="flex:1"><div>${esc(i.name)}</div><small style="color:var(--mute)">${i.size ? "Size: " + esc(i.size) : ""}</small><div><b>${inr(i.price)}</b></div>
+    <div class="qty"><button data-q="${k},-1" aria-label="Decrease">−</button> ${i.qty} <button data-q="${k},1" aria-label="Increase">+</button> <button data-r="${k}" style="width:auto;padding:0 8px;color:var(--bad)">Remove</button></div></div></div>`).join("")}</div>
+    <div class="panel"><div class="line"><span style="flex:1">Subtotal</span>${inr(sub)}</div><div class="line"><span style="flex:1">Delivery</span><span style="color:var(--ok)">FREE</span></div>
+    <div class="line"><b style="flex:1">Total</b><b>${inr(sub)}</b></div><button class="btn" id="buy" style="width:100%;margin-top:8px">Continue to checkout</button></div>`;
+}
+
+$("coX").onclick = () => $("co").close();
+$("coForm").addEventListener("submit", async e => {
+  e.preventDefault(); $("coErr").textContent = ""; $("coGo").disabled = true;
+  try {
+    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const order = {
+      userId: user.uid, orderNumber: "RSK-" + Date.now().toString().slice(-8), customerName: $("cn").value.trim(), phone: $("cp").value.trim(), email: user.email,
+      address: { line: $("ca").value.trim(), city: $("cc2").value.trim(), state: $("cs").value.trim(), pin: $("cpin").value.trim() }, instructions: $("ci").value.trim(),
+      items: cart.map(i => ({ productId: i.id, name: i.name, price: i.price, qty: i.qty, size: i.size, image: i.image })),
+      total, paymentMethod: "COD", paymentStatus: "Unpaid", status: "Pending", createdAt: serverTimestamp()
+    };
+    await addDoc(collection(db, "orders"), order);
+    cart = []; saveCart(); $("co").close(); toast("Order placed! Pay on delivery."); go("orders");
+  } catch (err) { $("coErr").textContent = "Could not place the order. Please try again. " + (err.code || ""); }
+  $("coGo").disabled = false;
+});
+
+async function ordersView() {
+  const m = $("main"); m.innerHTML = '<div class="empty">Loading your orders…</div>';
+  try {
+    const s = await getDocs(query(collection(db, "orders"), where("userId", "==", user.uid)));
+    const list = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.toDate?.() || 0) - (a.createdAt?.toDate?.() || 0));
+    m.innerHTML = list.length ? list.map(o => `<div class="panel"><div class="line"><b style="flex:1">${esc(o.orderNumber)}</b><span class="pill">${esc(o.status)}</span></div>
+      ${(o.items || []).map(i => `<div class="line"><div class="t">${i.image ? `<img src="${esc(i.image)}" alt="">` : ""}</div><div style="flex:1">${esc(i.name)}<br><small style="color:var(--mute)">${i.size ? "Size " + esc(i.size) + " · " : ""}Qty ${i.qty}</small></div>${inr(i.price * i.qty)}</div>`).join("")}
+      <div class="line"><span style="flex:1">Total (${esc(o.paymentMethod)})</span><b>${inr(o.total)}</b></div></div>`).join("")
+      : '<div class="empty">You have not placed any orders yet.<br><br><button class="btn" id="shop">Start shopping</button></div>';
+  } catch { m.innerHTML = '<div class="empty">Could not load your orders. Please try again.</div>'; }
+}
+
+// ---- login / register ----
+let reg = false;
+const isPhone = v => /^(\+?91)?[6-9]\d{9}$/.test(v.replace(/[\s-]/g, ""));
+const normPhone = v => v.replace(/[\s-]/g, "").replace(/^\+?91(?=\d{10}$)/, "");
+const isEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+async function emailFor(id) {
+  id = id.trim(); if (!isPhone(id)) return id;
+  const snap = await getDoc(doc(db, "phoneIndex", normPhone(id)));
+  return snap.exists() ? snap.data().email : null;
+}
+function authMode(r) {
+  reg = r; $("tL").classList.toggle("on", !r); $("tR").classList.toggle("on", r);
+  $("rFields").classList.toggle("hidden", !r); $("rc").classList.toggle("hidden", !r); $("fp").classList.toggle("hidden", r);
+  $("aeL").textContent = r ? "Email" : "Email or mobile number"; $("ap").autocomplete = r ? "new-password" : "current-password";
+  $("aGo").textContent = r ? "Create account" : "Login"; $("aErr").textContent = ""; $("aMsg").textContent = "";
+}
+function openAuth() { authMode(false); $("ad").showModal(); }
+$("tL").onclick = () => authMode(false); $("tR").onclick = () => authMode(true); $("aX").onclick = () => $("ad").close();
+
+$("aForm").addEventListener("submit", async e => {
+  e.preventDefault(); $("aErr").textContent = ""; $("aMsg").textContent = ""; $("aGo").disabled = true;
+  try {
+    const idv = $("ae").value.trim();
+    if (reg) {
+      if (!$("rn").value.trim()) throw { code: "missing" };
+      if (!isPhone($("rm").value.trim())) throw { code: "badphone" };
+      if (!isEmail(idv)) throw { code: "bademail" };
+      if ($("ap").value !== $("ap2").value) throw { code: "mismatch" };
+      const ph = normPhone($("rm").value.trim());
+      if ((await getDoc(doc(db, "phoneIndex", ph))).exists()) throw { code: "phone-used" };
+      const c = await createUserWithEmailAndPassword(auth, idv, $("ap").value);
+      await updateProfile(c.user, { displayName: $("rn").value.trim() });
+      await setDoc(doc(db, "users", c.user.uid), { name: $("rn").value.trim(), email: idv, phone: ph, createdAt: serverTimestamp() });
+      await setDoc(doc(db, "phoneIndex", ph), { uid: c.user.uid, email: idv });
+      try { await sendEmailVerification(c.user); } catch {}
+      toast("Account created. Check your email to verify it.");
+    } else {
+      const email = await emailFor(idv);
+      if (!email) throw { code: "auth/user-not-found" };
+      await signInWithEmailAndPassword(auth, email, $("ap").value); toast("Welcome back");
+    }
+    $("ad").close(); $("aForm").reset();
+  } catch (err) {
+    const msg = { mismatch: "Passwords do not match.", missing: "Please enter your full name.", badphone: "Enter a valid 10-digit mobile number.", bademail: "Enter a valid email address.",
+      "phone-used": "This mobile number is already registered. Please log in.", "auth/email-already-in-use": "This email is already registered. Please log in.", "auth/weak-password": "Password must be at least 6 characters." };
+    $("aErr").textContent = msg[err.code] || (reg ? "Could not create the account. Please try again." : "Email / mobile number or password is incorrect.");
+  }
+  $("aGo").disabled = false;
+});
+
+$("fp").onclick = async () => {
+  $("aErr").textContent = ""; $("aMsg").textContent = "";
+  const idv = $("ae").value.trim();
+  if (!idv) { $("aErr").textContent = "Enter your email or mobile number above first."; return; }
+  try { const email = await emailFor(idv); if (email) await sendPasswordResetEmail(auth, email); } catch {}
+  $("aMsg").textContent = "If an account exists, a password reset link has been sent to its registered email.";
+};
+
+$("gBtn").onclick = async () => {
+  $("aErr").textContent = ""; $("aMsg").textContent = "";
+  try {
+    const c = await signInWithPopup(auth, new GoogleAuthProvider());
+    const uref = doc(db, "users", c.user.uid);
+    if (!(await getDoc(uref)).exists()) await setDoc(uref, { name: c.user.displayName || "", email: c.user.email || "", createdAt: serverTimestamp() });
+    $("ad").close(); toast("Signed in with Google");
+  } catch (err) { if (err.code !== "auth/popup-closed-by-user" && err.code !== "auth/cancelled-popup-request") $("aErr").textContent = "Google sign-in failed. Please try again."; }
+};
+
+saveCart(); render();
+</script>
+</body>
+</html>

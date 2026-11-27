@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin()  { return signedIn() && request.auth.token.admin == true; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // Public catalog: anyone reads, only admins write
+    match /products/{id}   { allow read: if true; allow write: if isAdmin(); }
+    match /categories/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /brands/{id}     { allow read: if true; allow write: if isAdmin(); }
+    match /banners/{id}    { allow read: if true; allow write: if isAdmin(); }
+
+    // Customers: own profile only; role is never stored here (admin is a server-set claim)
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) && !('role' in request.resource.data);
+      allow update: if isOwner(uid) && !('role' in request.resource.data);
+    }
+
+    // Orders: customers place COD orders; payments are written by Cloud Functions only
+    match /orders/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
+      // Customers may create only their own COD order in Pending state (see README: move to a Cloud Function for server-side price checks)
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.status == 'Pending'
+                    && request.resource.data.paymentMethod == 'COD';
+      allow delete: if false;
+      allow update: if isAdmin();
+    }
+    match /payments/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
+      allow write: if false;
+    }
+
+    // Lets customers log in with mobile number + password: maps a phone to its login email (single get only, no listing).
+    // Tradeoff: anyone who knows a phone number can look up its email. For stricter privacy, replace with a Cloud Function.
+    match /phoneIndex/{phone} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Private per-user data
+    match /{coll}/{id} {
+      allow read, write: if (coll in ['carts','wishlists','addresses']) && signedIn()
+                            && (id == request.auth.uid || resource.data.userId == request.auth.uid)
+                         || isAdmin();
+    }
+  }
+}
